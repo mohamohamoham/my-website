@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WaterDrop — Drink Reminder</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>💧 WaterDrop</h1>
+      <p class="tag">Simple reminders • Friendly cup • Daily tips</p>
+    </header>
+
+    <section class="content">
+      <div class="left-column">
+        <div class="cup-card">
+          <!-- SVG cup: fill level is controlled by JS (mask + rect) -->
+          <svg id="cupSvg" viewBox="0 0 200 260" width="200" height="260" aria-hidden="true">
+            <defs>
+              <linearGradient id="waterGrad" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#6fe8ff"></stop>
+                <stop offset="100%" stop-color="#00b4ff"></stop>
+              </linearGradient>
+              <clipPath id="cupClip">
+                <!-- Cup outline -->
+                <path d="M40 20 h120 q0 20 -20 40 v140 q0 10 -10 10 h-80 q-10 0 -10 -10 v-140 q-20 -20 -20 -40 z"></path>
+              </clipPath>
+            </defs>
+
+            <!-- cup outline -->
+            <path class="cup-outline" d="M40 20 h120 q0 20 -20 40 v140 q0 10 -10 10 h-80 q-10 0 -10 -10 v-140 q-20 -20 -20 -40 z" fill="none" stroke="#cfeffd" stroke-width="4" stroke-linejoin="round"/>
+
+            <!-- water group: placed inside clipPath -->
+            <g clip-path="url(#cupClip)">
+              <rect id="waterRect" x="-10" y="260" width="220" height="260" fill="url(#waterGrad)"></rect>
+              <!-- small waves (for visual) -->
+              <g id="waves" opacity="0.9">
+                <path d="M-20 230 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#b5f1ff" stroke-width="2"></path>
+              </g>
+            </g>
+
+            <!-- face -->
+            <g transform="translate(70,110)">
+              <circle cx="30" cy="40" r="9" fill="#fff"></circle>
+              <circle cx="70" cy="40" r="9" fill="#fff"></circle>
+              <circle cx="30" cy="42" r="3.5" fill="#132a2f"></circle>
+              <circle cx="70" cy="42" r="3.5" fill="#132a2f"></circle>
+              <path d="M30 60 q20 18 40 0" stroke="#072b2f" stroke-width="3" fill="none" stroke-linecap="round"></path>
+            </g>
+          </svg>
+
+          <div class="cup-stats">
+            <div>Today's cups: <strong id="drank">0</strong>/<span id="goal">8</span></div>
+            <div class="progress-row">
+              <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="progressFill" class="progress-fill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="addCup" class="btn primary">+ Add Cup</button>
+          <button id="undoCup" class="btn">↶ Undo</button>
+          <button id="resetDay" class="btn danger">Reset Day</button>
+        </div>
+      </div>
+
+      <aside class="right-column">
+        <div class="panel">
+          <h2>Reminder</h2>
+          <label>Interval (minutes)
+            <input id="interval" type="number" min="5" value="60">
+          </label>
+          <label>Daily goal (cups)
+            <input id="dailyGoal" type="number" min="1" value="8">
+          </label>
+          <div class="panel-actions">
+            <button id="startReminders" class="btn primary">Start</button>
+            <button id="stopReminders" class="btn">Stop</button>
+          </div>
+        </div>
+
+        <div class="panel tip-panel">
+          <h2>Tip of the Day</h2>
+          <div id="tipBox" class="tip-box">No tip set yet — add one below.</div>
+
+          <div class="tip-actions">
+            <textarea id="tipInput" placeholder="Write today's tip..."></textarea>
+            <div class="row">
+              <button id="setTip" class="btn primary">Set Tip for Today</button>
+              <button id="prevTipsBtn" class="btn">Previous Tips</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel small">
+          <h3>Quick Stats</h3>
+          <div>Last drink: <span id="lastTime">—</span></div>
+          <div>Total cups today: <strong id="drankSmall">0</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <small>Made with ♥ • Add to Home Screen for best notifications</small>
+    </footer>
+  </main>
+
+  <!-- Previous tips modal -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <header class="modal-head">
+        <h3>Previous Tips</h3>
+        <button id="closeModal" class="btn small">Close</button>
+      </header>
+      <div id="prevList" class="prev-list"></div>
+      <div class="modal-foot">
+        <button id="clearPrev" class="btn danger">Clear Previous Tips</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
